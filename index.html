@@ -6,23 +6,31 @@
     <title>케이드라마릴스 중국 숏폼 드라마 아카이브</title>
     <meta name="description" content="케이드라마릴스 중국 숏폼 드라마 아카이브입니다.">
     
+    <!-- ✨ Pretendard(프리텐다드) 웹폰트 불러오기 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <!-- 이미지 속 텍스트(한글/한자) 인식을 위한 무료 OCR 라이브러리 -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     <style>
+        /* ✨ 전체 페이지 기본 폰트를 Pretendard로 지정 */
+        body { 
+            font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; 
+            letter-spacing: -0.015em;
+        }
         .drama-card { transition: all 0.2s ease-in-out; cursor: pointer; }
         .drama-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen text-gray-800 font-sans">
+<body class="bg-gray-100 min-h-screen text-gray-800">
 
     <header class="bg-white shadow-sm sticky top-0 z-10">
         <div class="max-w-6xl mx-auto px-4 py-5">
-            <!-- ✨ 타이틀과 우측 끝 랜덤순/최신순 전환 버튼 영역 -->
+            <!-- 타이틀과 우측 끝 랜덤순/최신순 전환 버튼 영역 -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h1 class="text-xl sm:text-2xl font-bold text-gray-900">🎀 케이드라마릴스 숏폼 드라마 아카이브</h1>
                 
@@ -107,13 +115,12 @@
     <script>
         const csvUrl = 'https://docs.google.com/spreadsheets/d/1GiuM7_TBujSnglIJsIiwLGS2WPI4nfmvnQKypBqUeFs/gviz/tq?tqx=out:csv&gid=0';
 
-        let originalData = []; // 시트 원본 순서 보존용
-        let allData = [];      // 현재 정렬 상태(랜덤 또는 최신)가 반영된 전체 데이터
+        let originalData = [];
+        let allData = [];
         let currentRenderedData = [];
         let posterFeaturesCache = {};
         let currentSortMode = 'random';
 
-        // 배열 순서를 무작위로 섞는 피셔-예이츠(Fisher-Yates) 셔플 함수
         function shuffleArray(array) {
             const copy = [...array];
             for (let i = copy.length - 1; i > 0; i--) {
@@ -123,7 +130,6 @@
             return copy;
         }
 
-        // ✨ 랜덤순 / 최신순 전환 및 재셔플 함수
         function setSortMode(mode) {
             currentSortMode = mode;
             const btnRandom = document.getElementById('btnRandom');
@@ -139,7 +145,6 @@
                 allData = [...originalData];
             }
 
-            // 현재 검색어가 입력되어 있다면 검색어 유지한 채 정렬 반영
             const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
             if (keyword) {
                 const filtered = allData.filter(item => {
@@ -159,7 +164,6 @@
                     document.getElementById('loadingIndicator').style.display = 'none';
                     originalData = results.data.filter(item => Object.values(item).some(val => val !== "")); 
                     
-                    // 초기 로딩 시 랜덤순 적용
                     allData = shuffleArray(originalData);
                     renderCards(allData);
                     precomputePosterFeatures();
